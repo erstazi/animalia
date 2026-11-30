@@ -333,6 +333,7 @@ if minetest.get_modpath("hunger_ng") then
 	hunger_ng.add_hunger_data("animalia:song_bird_egg_fried", {satiates = 4})
 	hunger_ng.add_hunger_data("animalia:turkey_egg_fried", {satiates = 4})
 	hunger_ng.add_hunger_data("animalia:butter", {satiates = 1})
+	hunger_ng.add_hunger_data("animalia:cheese", {satiates = 4})
 end
 
 if minetest.get_modpath("hbhunger") then
@@ -352,6 +353,7 @@ if minetest.get_modpath("hbhunger") then
 	hbhunger.register_food("animalia:song_bird_egg_fried", 6)
 	hbhunger.register_food("animalia:turkey_egg_fried", 6)
 	hbhunger.register_food("animalia:butter", 1)
+	hbhunger.register_food("animalia:cheese", 4)
 end
 
 ----------
@@ -389,6 +391,45 @@ elseif minetest.get_modpath("default") then
 		replacements = {{"animalia:bucket_milk", "bucket:bucket_empty"}}
 	})
 end
+
+-- cheese wedge
+minetest.register_craftitem("animalia:cheese", {
+	description = "Cheese",
+	inventory_image = "animalia_cheese.png",
+	on_use = minetest.item_eat(4),
+	groups = {food_cheese = 1, flammable = 2},
+})
+
+minetest.register_craft({
+	type = "cooking",
+	output = "animalia:cheese",
+	recipe = "animalia:bucket_milk",
+	cooktime = 5,
+	replacements = {{"animalia:bucket_milk", "bucket:bucket_empty"}}
+})
+
+-- cheese block
+minetest.register_node("animalia:cheese_block", {
+	description = "Cheese Block",
+	tiles = {"animalia_cheese_block.png"},
+	is_ground_content = false,
+	groups = {crumbly = 3},
+	sounds = default and default.node_sound_dirt_defaults() or nil,
+})
+
+minetest.register_craft({
+	output = "animalia:cheese_block",
+	recipe = {
+		{"animalia:cheese", "animalia:cheese", "animalia:cheese"},
+		{"animalia:cheese", "animalia:cheese", "animalia:cheese"},
+		{"animalia:cheese", "animalia:cheese", "animalia:cheese"},
+	}
+})
+
+minetest.register_craft({
+	output = "animalia:cheese 9",
+	recipe = {{"animalia:cheese_block"}},
+})
 
 minetest.register_craftitem("animalia:bucket_guano", {
 	description = "Bucket of Guano",
