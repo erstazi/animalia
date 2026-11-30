@@ -332,6 +332,7 @@ if minetest.get_modpath("hunger_ng") then
 	hunger_ng.add_hunger_data("animalia:chicken_egg_fried", {satiates = 4})
 	hunger_ng.add_hunger_data("animalia:song_bird_egg_fried", {satiates = 4})
 	hunger_ng.add_hunger_data("animalia:turkey_egg_fried", {satiates = 4})
+	hunger_ng.add_hunger_data("animalia:butter", {satiates = 1})
 end
 
 if minetest.get_modpath("hbhunger") then
@@ -350,6 +351,7 @@ if minetest.get_modpath("hbhunger") then
 	hbhunger.register_food("animalia:chicken_egg_fried", 6)
 	hbhunger.register_food("animalia:song_bird_egg_fried", 6)
 	hbhunger.register_food("animalia:turkey_egg_fried", 6)
+	hbhunger.register_food("animalia:butter", 1)
 end
 
 ----------
@@ -363,6 +365,30 @@ minetest.register_craftitem("animalia:bucket_milk", {
 	on_use = minetest.item_eat(8, "bucket:bucket_empty"),
 	groups = {food_milk = 1, flammable = 3},
 })
+
+minetest.register_craftitem("animalia:butter", {
+	description = "Butter",
+	inventory_image = "animalia_butter.png",
+	on_use = minetest.item_eat(1),
+	groups = {food_butter = 1, flammable = 2},
+})
+
+if minetest.get_modpath("farming") and farming and farming.mod then
+	minetest.register_craft({
+		type = "shapeless",
+		output = "animalia:butter",
+		recipe = {"animalia:bucket_milk", "farming:salt"},
+		replacements = {{"animalia:bucket_milk", "bucket:bucket_empty"}}
+	})
+elseif minetest.get_modpath("default") then
+	-- same fallback as mobs_animal: saplings stand in for salt
+	minetest.register_craft({
+		type = "shapeless",
+		output = "animalia:butter",
+		recipe = {"animalia:bucket_milk", "default:sapling"},
+		replacements = {{"animalia:bucket_milk", "bucket:bucket_empty"}}
+	})
+end
 
 minetest.register_craftitem("animalia:bucket_guano", {
 	description = "Bucket of Guano",
@@ -565,9 +591,9 @@ if minetest.get_modpath("3d_armor") then
 				else
 					local player_pos = player:get_pos()
 					if not player_pos then return end
-	
+
 					local biome_data = minetest.get_biome_data(player_pos)
-	
+
 					if biome_data.heat < 50 then
 						player:set_hp(player:get_hp() - (damage / 1.5))
 						return true
