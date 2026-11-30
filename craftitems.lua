@@ -334,6 +334,8 @@ if minetest.get_modpath("hunger_ng") then
 	hunger_ng.add_hunger_data("animalia:turkey_egg_fried", {satiates = 4})
 	hunger_ng.add_hunger_data("animalia:butter", {satiates = 1})
 	hunger_ng.add_hunger_data("animalia:cheese", {satiates = 4})
+	hunger_ng.add_hunger_data("animalia:glass_milk", {satiates = 2})
+	hunger_ng.add_hunger_data("animalia:carton_milk", {satiates = 8})
 end
 
 if minetest.get_modpath("hbhunger") then
@@ -354,6 +356,8 @@ if minetest.get_modpath("hbhunger") then
 	hbhunger.register_food("animalia:turkey_egg_fried", 6)
 	hbhunger.register_food("animalia:butter", 1)
 	hbhunger.register_food("animalia:cheese", 4)
+	hbhunger.register_food("animalia:glass_milk", 2)
+	hbhunger.register_food("animalia:carton_milk", 8)
 end
 
 ----------
@@ -382,13 +386,22 @@ if minetest.get_modpath("farming") and farming and farming.mod then
 		recipe = {"animalia:bucket_milk", "farming:salt"},
 		replacements = {{"animalia:bucket_milk", "bucket:bucket_empty"}}
 	})
+	minetest.register_craft({
+		type = "shapeless",
+		output = "animalia:butter",
+		recipe = {"animalia:carton_milk", "farming:salt"},
+	})
 elseif minetest.get_modpath("default") then
-	-- same fallback as mobs_animal: saplings stand in for salt
 	minetest.register_craft({
 		type = "shapeless",
 		output = "animalia:butter",
 		recipe = {"animalia:bucket_milk", "default:sapling"},
 		replacements = {{"animalia:bucket_milk", "bucket:bucket_empty"}}
+	})
+	minetest.register_craft({
+		type = "shapeless",
+		output = "animalia:butter",
+		recipe = {"animalia:carton_milk", "default:sapling"},
 	})
 end
 
@@ -406,6 +419,13 @@ minetest.register_craft({
 	recipe = "animalia:bucket_milk",
 	cooktime = 5,
 	replacements = {{"animalia:bucket_milk", "bucket:bucket_empty"}}
+})
+
+minetest.register_craft({
+	type = "cooking",
+	output = "animalia:cheese",
+	recipe = "animalia:carton_milk",
+	cooktime = 5,
 })
 
 -- cheese block
@@ -430,6 +450,79 @@ minetest.register_craft({
 	output = "animalia:cheese 9",
 	recipe = {{"animalia:cheese_block"}},
 })
+
+-- glass of milk
+minetest.register_craftitem("animalia:glass_milk", {
+	description = "Glass of Milk",
+	inventory_image = "animalia_glass_milk.png",
+	on_use = minetest.item_eat(2, "vessels:drinking_glass"),
+	groups = {food_milk_glass = 1, flammable = 3, vessel = 1, drink = 1},
+})
+
+if minetest.get_modpath("vessels") then
+	-- 1 bucket of milk + 4 glasses -> 4 glasses of milk
+	minetest.register_craft({
+		type = "shapeless",
+		output = "animalia:glass_milk 4",
+		recipe = {
+			"vessels:drinking_glass", "vessels:drinking_glass",
+			"vessels:drinking_glass", "vessels:drinking_glass",
+			"animalia:bucket_milk"
+		},
+		replacements = {{"animalia:bucket_milk", "bucket:bucket_empty"}}
+	})
+
+	-- 4 glasses of milk + empty bucket -> bucket of milk
+	minetest.register_craft({
+		type = "shapeless",
+		output = "animalia:bucket_milk",
+		recipe = {
+			"animalia:glass_milk", "animalia:glass_milk",
+			"animalia:glass_milk", "animalia:glass_milk",
+			"bucket:bucket_empty"
+		},
+		replacements = {{"animalia:glass_milk", "vessels:drinking_glass 4"}}
+	})
+end
+
+-- carton of milk
+minetest.register_craftitem("animalia:carton_milk", {
+	description = "Carton of Milk",
+	inventory_image = "animalia_carton_milk.png",
+	on_use = minetest.item_eat(8),
+	groups = {food_milk = 1, flammable = 3, drink = 1},
+})
+
+-- carton + empty bucket -> bucket of milk
+minetest.register_craft({
+	type = "shapeless",
+	output = "animalia:bucket_milk",
+	recipe = {"animalia:carton_milk", "bucket:bucket_empty"},
+})
+
+if minetest.get_modpath("vessels") then
+	-- 4 glasses of milk -> carton (glasses come back empty)
+	minetest.register_craft({
+		type = "shapeless",
+		output = "animalia:carton_milk",
+		recipe = {
+			"animalia:glass_milk", "animalia:glass_milk",
+			"animalia:glass_milk", "animalia:glass_milk"
+		},
+		replacements = {{"animalia:glass_milk", "vessels:drinking_glass 4"}}
+	})
+
+	-- carton + 4 empty glasses -> 4 glasses of milk
+	minetest.register_craft({
+		type = "shapeless",
+		output = "animalia:glass_milk 4",
+		recipe = {
+			"animalia:carton_milk", "vessels:drinking_glass",
+			"vessels:drinking_glass", "vessels:drinking_glass",
+			"vessels:drinking_glass"
+		},
+	})
+end
 
 minetest.register_craftitem("animalia:bucket_guano", {
 	description = "Bucket of Guano",
